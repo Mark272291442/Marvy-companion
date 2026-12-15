@@ -10,6 +10,9 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import net.fabricmc.loader.api.FabricLoader;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -21,6 +24,8 @@ public final class MarvyBridgeClient {
     private static final String MODEL = "local";
     // Kept on the single IO thread; bounded to the latest six exchanges.
     private static final JsonArray HISTORY = new JsonArray();
+    private static final Path HISTORY_FILE = FabricLoader.getInstance().getConfigDir().resolve("marvy-conversation.json");
+    private static boolean historyLoaded;
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Marvy-BigMoe-Local");
         t.setDaemon(true);
@@ -47,13 +52,51 @@ public final class MarvyBridgeClient {
     }
 
     public static void clearConversation() {
-        IO.execute(HISTORY::clear);
+        IO.execute(() -> {
+            HISTORY.clear();
+            historyLoaded = true;
+            try {
+                Files.deleteIfExists(HISTORY_FILE);
+            } catch (Exception e) {
+                // The in-memory conversation is still cleared if disk cleanup fails.
+            }
+        });
+    }
+
+    private static void loadHistory() {
+        if (historyLoaded) return;
+        historyLoaded = true;
+        try {
+            if (Files.exists(HISTORY_FILE)) {
+                JsonArray saved = JsonParser.parseString(Files.readString(HISTORY_FILE, StandardCharsets.UTF_8))
+                        .getAsJsonArray();
+                for (int i = Math.max(0, saved.size() - 12); i < saved.size(); i++) {
+                    JsonObject item = saved.get(i).getAsJsonObject();
+                    String role = item.has("role") ? item.get("role").getAsString() : "";
+                    if (("user".equals(role) || "assistant".equals(role)) && item.has("content")) {
+                        HISTORY.add(item.deepCopy());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            HISTORY.clear();
+        }
+    }
+
+    private static void saveHistory() {
+        try {
+            Files.createDirectories(HISTORY_FILE.getParent());
+            Files.writeString(HISTORY_FILE, HISTORY.toString(), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            // Chat remains usable even when local persistence is unavailable.
+        }
     }
 
     public static void chat(String message, Consumer<String> callback) {
         final JsonObject context = gameContext();
         IO.execute(() -> {
             String result;
+            loadHistory();
             if (message == null || message.trim().isEmpty()) {
                 result = "Type a message first.";
             } else try {
@@ -100,6 +143,7 @@ public final class MarvyBridgeClient {
                         assistant.addProperty("content", result);
                         HISTORY.add(assistant);
                         while (HISTORY.size() > 12) HISTORY.remove(0);
+                        saveHistory();
                     }
                 }
             } catch (Exception e) {
