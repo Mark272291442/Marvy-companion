@@ -28,9 +28,12 @@ jobs:
           gradle-version: '9.2.1'
       - name: Build mod
         run: gradle build --no-daemon
-      - name: Upload mod jar
+      - name: Upload remapped Minecraft mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: marvy-companion
-          path: build/libs/*-remapped.jar
-          if-no-files-found: warn
+          name: marvy-minecraft-1.21.11-fabric
+          path: |
+            build/libs/marvy-companion-*.jar
+            !build/libs/*-sources.jar
+          if-no-files-found: error
+          compression-level: 0
