@@ -3,7 +3,7 @@ package dev.marvy.companion.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.MinecraftClient;\nimport dev.marvy.companion.config.MarvyConfig;
 
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -118,6 +118,10 @@ public final class MarvyBridgeClient {
         connection.setReadTimeout(180_000);
         connection.setUseCaches(false);
         connection.setRequestProperty("Accept", "application/json");
+        String apiKey = MarvyConfig.getApiKey();
+        if (!apiKey.isBlank()) {
+            connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+        }
         if (body != null) {
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             connection.setDoOutput(true);
