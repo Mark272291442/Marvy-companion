@@ -40,6 +40,17 @@ public final class MarvyConfig {
         save();
     }
 
+    public static synchronized String getApiKey() {
+        load();
+        return VALUES.getProperty("bigmoe.api_key", "");
+    }
+
+    public static synchronized void setApiKey(String apiKey) {
+        load();
+        VALUES.setProperty("bigmoe.api_key", apiKey == null ? "" : apiKey.trim());
+        save();
+    }
+
     public static synchronized String getPersonality() {
         load();
         return VALUES.getProperty("personality", "adaptive");
@@ -48,18 +59,6 @@ public final class MarvyConfig {
     public static synchronized void setPersonality(String personality) {
         load();
         VALUES.setProperty("personality", personality);
-        save();
-    }
-
-    public static synchronized String getBridgeToken() {
-        load();
-        return VALUES.getProperty("cloudly.bridge.token", "");
-    }
-
-    public static synchronized void setBridgeToken(String token) {
-        load();
-        if (token == null || token.isBlank()) VALUES.remove("cloudly.bridge.token");
-        else VALUES.setProperty("cloudly.bridge.token", token);
         save();
     }
 
