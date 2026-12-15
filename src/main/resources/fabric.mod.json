@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "marvy",
+  "version": "${version}",
+  "name": "Marvy Companion",
+  "description": "A configurable AI companion for Minecraft: Java Edition.",
+  "authors": ["Marvy contributors"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.marvy.companion.MarvyMod"],
+    "client": ["dev.marvy.companion.client.MarvyClient"],
+    "modmenu": ["dev.marvy.companion.client.MarvyModMenu"]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": ">=0.141.7"
+  },
+  "suggests": {
+    "modmenu": ">=17.0.1"
+  }
+}
