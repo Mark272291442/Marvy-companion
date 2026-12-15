@@ -16,7 +16,7 @@ This is a foundation only. It does **not** yet implement AI inference, live mode
 
 The existing Mod Menu screen now includes a Cl0udly pairing code field, pair/check/disconnect controls, and a small HTTP client for the local bridge at `127.0.0.1:4097`. The bridge token is stored in Marvy's local config; provider API keys and Cl0udly's OpenCode password are never requested or stored by the mod.
 
-The matching Cl0udly fork now has a bounded chat endpoint. The existing Mod Menu screen includes a small chat panel; it sends the player's dimension, coordinates, health, food, and held item as context and displays the selected Cl0udly model's text reply. The OpenCode session uses a read-only `plan` agent with wildcard-deny tool permissions. This is **chat-only**: no Minecraft movement, combat, mining, crafting, or building actions are implemented. Both projects still require successful CI builds and physical Android 16 testing before installation.
+The matching Cl0udly fork now has a bounded chat endpoint. The existing Mod Menu screen includes a small chat panel; it sends the player's dimension, coordinates, health, food, and held item as context and displays the selected Cl0udly model's text reply. The OpenCode session uses a read-only `plan` agent with wildcard-deny tool permissions. This is **chat-only**: no Minecraft movement, combat, mining, crafting, or building actions are implemented. Autonomy therefore defaults to OFF until a separately validated action engine is shipped. Both projects still require successful CI builds and physical Android 16 testing before installation.
 
 Pairing workflow once both builds are verified:
 1. Open the Marvy-compatible Cl0udly fork and start its OpenCode server.
