@@ -1,6 +1,8 @@
 package dev.marvy.companion.client;
 
 import dev.marvy.companion.config.MarvyConfig;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import net.minecraft.client.MinecraftClient;
 
 import java.io.InputStream;
@@ -79,6 +81,44 @@ public final class MarvyBridgeClient {
         });
     }
 
+    public static void chat(String message, Consumer<String> callback) {
+        final JsonObject context = gameContext();
+        IO.execute(() -> {
+            String result;
+            String token = MarvyConfig.getBridgeToken();
+            if (token.isBlank()) result = "Pair with Cl0udly first.";
+            else try {
+                JsonObject body = new JsonObject();
+                body.addProperty("message", message == null ? "" : message.trim());
+                body.add("context", context);
+                String response = request("POST", "/chat", token, body.toString(), 55_000);
+                result = JsonParser.parseString(response).getAsJsonObject().get("reply").getAsString();
+            } catch (Exception e) {
+                result = "Marvy couldn't reply: " + (e.getMessage() == null ? "bridge error" : e.getMessage());
+            }
+            postResult(callback, result);
+        });
+    }
+
+    private static JsonObject gameContext() {
+        JsonObject context = new JsonObject();
+        var client = MinecraftClient.getInstance();
+        var player = client.player;
+        if (player == null || client.world == null) {
+            context.addProperty("in_world", false);
+            return context;
+        }
+        context.addProperty("in_world", true);
+        context.addProperty("dimension", client.world.getRegistryKey().getValue().toString());
+        context.addProperty("x", player.getX());
+        context.addProperty("y", player.getY());
+        context.addProperty("z", player.getZ());
+        context.addProperty("health", player.getHealth());
+        context.addProperty("food", player.getHungerManager().getFoodLevel());
+        context.addProperty("held_item", player.getMainHandStack().getName().getString());
+        return context;
+    }
+
     public static void disconnect(Consumer<String> callback) {
         IO.execute(() -> {
             String token = MarvyConfig.getBridgeToken();
@@ -91,10 +131,14 @@ public final class MarvyBridgeClient {
     }
 
     private static String request(String method, String path, String bearer, String body) throws Exception {
+        return request(method, path, bearer, body, 3_000);
+    }
+
+    private static String request(String method, String path, String bearer, String body, int readTimeoutMs) throws Exception {
         HttpURLConnection connection = (HttpURLConnection) new URL(BASE + path).openConnection();
         connection.setRequestMethod(method);
         connection.setConnectTimeout(2_000);
-        connection.setReadTimeout(3_000);
+        connection.setReadTimeout(readTimeoutMs);
         connection.setUseCaches(false);
         connection.setRequestProperty("Accept", "application/json");
         if (bearer != null && !bearer.isBlank()) connection.setRequestProperty("Authorization", "Bearer " + bearer);
