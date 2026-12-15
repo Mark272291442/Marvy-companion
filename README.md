@@ -12,9 +12,23 @@ Marvy connects directly to the BigMoeOnEdge Android app's loopback HTTP server. 
 - Chat: `POST /v1/chat/completions`
 - Requests are non-streaming with a bounded 512-token reply and a 180-second read timeout for phone inference.
 - Minecraft context (dimension, coordinates, health, food and held item) is included in the system message.
-- Autonomy remains OFF by default. Marvy is chat-only; it cannot move, fight, mine, craft or build.
+- The current NPC supports owner-only follow/stay commands and a basic owner-defense behavior against hostile mobs actively targeting the summoner. Advanced game control is not implemented.
 
 The BigMoeOnEdge Android app starts its server on loopback when its model is loaded. Keep BigMoeOnEdge running in the background while Minecraft uses Marvy. The app's **Serve on the network** setting is not needed for same-phone loopback access; leave it OFF.
+
+## Companion behavior
+
+- `/marvy summon` creates Marvy in front of the player.
+- `/marvy follow` and `/marvy stay` control following.
+- Marvy only defends her owner, and only against nearby hostile mobs that are currently targeting that owner.
+- Right-clicking your own Marvy opens the local companion chat/config screen.
+- Conversation history is saved locally in the Minecraft config folder and can be cleared in the UI.
+
+## Visual model
+
+The current branch includes a custom blocky humanoid model with long dark hair, violet accents, a dark adventurer outfit, boots and a cape. The first model pass has basic head tracking and walk/idle movement. It still needs in-game visual testing and refinement.
+
+The BigMoeOnEdge Android app starts its server on loopback when its model is loaded. Keep BigMoeOnEdge running in the background while Minecraft uses Marvy.
 
 ## Setup
 
