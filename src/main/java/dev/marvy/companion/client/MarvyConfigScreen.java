@@ -71,6 +71,12 @@ public final class MarvyConfigScreen extends Screen {
         }).dimensions(center - 100, top + 129, 200, 20).build();
         addDrawableChild(askButton);
 
+        addDrawableChild(ButtonWidget.builder(Text.literal("Clear memory"), button -> {
+            MarvyBridgeClient.clearConversation();
+            chatReply = "Conversation memory cleared.";
+            replyScrollLine = 0;
+        }).dimensions(center - 100, top + 232, 104, 18).build());
+
         addDrawableChild(ButtonWidget.builder(Text.literal("▲"), button -> {
             replyScrollLine = Math.max(0, replyScrollLine - 3);
         }).dimensions(center + 8, top + 232, 38, 18).build());
