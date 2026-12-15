@@ -51,6 +51,18 @@ public final class MarvyConfig {
         save();
     }
 
+    public static synchronized String getBridgeToken() {
+        load();
+        return VALUES.getProperty("cloudly.bridge.token", "");
+    }
+
+    public static synchronized void setBridgeToken(String token) {
+        load();
+        if (token == null || token.isBlank()) VALUES.remove("cloudly.bridge.token");
+        else VALUES.setProperty("cloudly.bridge.token", token);
+        save();
+    }
+
     private static void save() {
         try {
             Files.createDirectories(FILE.getParent());
