@@ -19,6 +19,8 @@ import java.util.function.Consumer;
 public final class MarvyBridgeClient {
     private static final String BASE = "http://127.0.0.1:8765/v1";
     private static final String MODEL = "local";
+    // Kept on the single IO thread; bounded to the latest six exchanges.
+    private static final JsonArray HISTORY = new JsonArray();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Marvy-BigMoe-Local");
         t.setDaemon(true);
@@ -44,6 +46,10 @@ public final class MarvyBridgeClient {
         });
     }
 
+    public static void clearConversation() {
+        IO.execute(HISTORY::clear);
+    }
+
     public static void chat(String message, Consumer<String> callback) {
         final JsonObject context = gameContext();
         IO.execute(() -> {
@@ -60,6 +66,9 @@ public final class MarvyBridgeClient {
                         "but you cannot directly control the game or perform actions. " +
                         "Use this current Minecraft context when relevant: " + context);
                 messages.add(system);
+                for (int i = 0; i < HISTORY.size(); i++) {
+                    messages.add(HISTORY.get(i).deepCopy());
+                }
 
                 JsonObject user = new JsonObject();
                 user.addProperty("role", "user");
@@ -84,6 +93,14 @@ public final class MarvyBridgeClient {
                     result = answer == null || answer.get("content") == null
                             ? "BigMoe returned an empty reply."
                             : answer.get("content").getAsString();
+                    if (!result.isBlank()) {
+                        HISTORY.add(user.deepCopy());
+                        JsonObject assistant = new JsonObject();
+                        assistant.addProperty("role", "assistant");
+                        assistant.addProperty("content", result);
+                        HISTORY.add(assistant);
+                        while (HISTORY.size() > 12) HISTORY.remove(0);
+                    }
                 }
             } catch (Exception e) {
                 result = "Marvy local AI error: " + diagnostic(e);
