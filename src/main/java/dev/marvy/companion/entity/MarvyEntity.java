@@ -35,8 +35,8 @@ public final class MarvyEntity extends AllayEntity {
     @Override
     public void tick() {
         super.tick();
-        if (!getWorld().isClient && followingPlayer && getTarget() == null) {
-            PlayerEntity player = getWorld().getClosestPlayer(this, 24.0);
+        if (!getEntityWorld().isClient && followingPlayer && getTarget() == null) {
+            PlayerEntity player = getEntityWorld().getClosestPlayer(this, 24.0);
             if (player != null && distanceTo(player) > 3.0F) {
                 getNavigation().startMovingTo(player, 1.15);
             } else if (player != null) {
