@@ -94,7 +94,7 @@ public final class MarvyConfigScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int center = this.width / 2;
         int top = Math.max(12, this.height / 4 - 18);
-        context.drawWrappedText(this.textRenderer, Text.literal(chatReply), center - 100, top + 207, 200, 0xFFFFFF);
+        context.drawWrappedText(this.textRenderer, Text.literal(chatReply), center - 100, top + 207, 200, 0xFFFFFF, false);
     }
 
     @Override
