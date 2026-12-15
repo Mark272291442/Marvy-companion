@@ -79,7 +79,7 @@ public final class MarvyBridgeClient {
                 }
             }
         } catch (Exception e) {
-            HISTORY.clear();
+            while (HISTORY.size() > 0) HISTORY.remove(HISTORY.size() - 1);
         }
     }
 
