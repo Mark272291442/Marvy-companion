@@ -3,7 +3,8 @@ package dev.marvy.companion.client;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import net.minecraft.client.MinecraftClient;\nimport dev.marvy.companion.config.MarvyConfig;
+import net.minecraft.client.MinecraftClient;
+import dev.marvy.companion.config.MarvyConfig;
 
 import java.io.InputStream;
 import java.io.OutputStream;
