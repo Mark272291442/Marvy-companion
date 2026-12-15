@@ -53,7 +53,7 @@ public final class MarvyBridgeClient {
 
     public static void clearConversation() {
         IO.execute(() -> {
-            HISTORY.clear();
+            while (HISTORY.size() > 0) HISTORY.remove(HISTORY.size() - 1);
             historyLoaded = true;
             try {
                 Files.deleteIfExists(HISTORY_FILE);
