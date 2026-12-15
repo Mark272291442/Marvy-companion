@@ -42,7 +42,7 @@ public final class MarvyBridgeClient {
                 result = "Enter the 6-digit code.";
             } else {
                 try {
-                    String body = "{\\"code\\":\\"" + code.trim() + "\\"}";
+                    String body = "{\"code\":\"" + code.trim() + "\"}";
                     String response = request("POST", "/pair", null, body);
                     Matcher token = TOKEN.matcher(response);
                     if (!token.find()) result = "Pairing failed: " + error(response, "unexpected_response");
