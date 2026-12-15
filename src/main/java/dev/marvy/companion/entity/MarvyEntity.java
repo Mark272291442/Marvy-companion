@@ -2,6 +2,9 @@ package dev.marvy.companion.entity;
 
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -27,7 +30,15 @@ public final class MarvyEntity extends AllayEntity {
     }
 
     public static DefaultAttributeContainer.Builder createAttributes() {
-        return AllayEntity.createAllayAttributes();
+        return AllayEntity.createAllayAttributes()
+                .add(EntityAttributes.ATTACK_DAMAGE, 4.0D);
+    }
+
+    @Override
+    protected void initGoals() {
+        super.initGoals();
+        // Marvy only attacks targets explicitly threatening her owner.
+        goalSelector.add(2, new MeleeAttackGoal(this, 1.2D, true));
     }
 
     public void setOwner(PlayerEntity owner) {
@@ -56,11 +67,9 @@ public final class MarvyEntity extends AllayEntity {
     @Override
     public void tick() {
         super.tick();
-        if (getEntityWorld().isClient() || !followingPlayer || getTarget() != null) {
-            return;
-        }
+        if (getEntityWorld().isClient()) return;
 
-        // Only follow the player who summoned Marvy. Never switch to a stranger.
+        // Only follow or defend the player who summoned Marvy.
         if (ownerUuid == null || !(getEntityWorld() instanceof ServerWorld serverWorld)) {
             getNavigation().stop();
             return;
@@ -68,6 +77,27 @@ public final class MarvyEntity extends AllayEntity {
 
         PlayerEntity owner = serverWorld.getPlayerByUuid(ownerUuid);
         if (owner == null || owner.isSpectator()) {
+            getNavigation().stop();
+            setTarget(null);
+            return;
+        }
+
+        // Defend only against hostile mobs currently targeting the owner.
+        if (getTarget() == null || !getTarget().isAlive()) {
+            HostileEntity threat = getEntityWorld().getEntitiesByClass(
+                    HostileEntity.class,
+                    owner.getBoundingBox().expand(10.0D),
+                    hostile -> hostile.isAlive() && hostile.getTarget() == owner
+            ).stream().min(java.util.Comparator.comparingDouble(this::squaredDistanceTo)).orElse(null);
+            if (threat != null) {
+                setTarget(threat);
+                getNavigation().stop();
+                return;
+            }
+        }
+        if (getTarget() != null) return;
+
+        if (!followingPlayer) {
             getNavigation().stop();
             return;
         }
