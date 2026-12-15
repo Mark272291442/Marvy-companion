@@ -31,7 +31,7 @@ public final class MarvyConfig {
 
     public static synchronized boolean isAutonomyEnabled() {
         load();
-        return Boolean.parseBoolean(VALUES.getProperty("autonomy.enabled", "true"));
+        return Boolean.parseBoolean(VALUES.getProperty("autonomy.enabled", "false"));
     }
 
     public static synchronized void setAutonomyEnabled(boolean enabled) {
