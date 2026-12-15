@@ -1,6 +1,6 @@
 # Marvy Companion
 
-A standalone Fabric mod for Minecraft Java Edition 1.21.11.
+A Fabric companion mod for Minecraft Java Edition 1.21.11.
 
 ## Milestone 1 — project foundation
 
@@ -32,10 +32,21 @@ gradle build
 
 The remapped mod jar is produced under `build/libs/`.
 
-## Architecture constraints
+## Architecture — Cl0udly backend
 
-Marvy is designed to ship as one Fabric mod jar. It must not require a separate Marvy Android APK, Flint, or a companion runtime app. Online model providers will be implemented behind provider adapters. A public model catalog does not guarantee anonymous inference access; provider authentication, quotas, and free-tier status must be verified and shown honestly. No paid fallback is allowed without explicit user approval.
+The selected integration is **Cl0udly as the AI backend**:
+
+- Cl0udly owns the OpenCode runtime, provider sign-in, free-model catalog, and model selection.
+- Marvy remains a single Fabric mod JAR and owns Minecraft perception, companion logic, and validated in-world actions.
+- A separate Marvy-compatible Cl0udly Android build will expose a loopback-only, token-paired bridge. The original Cl0udly installation must remain untouched and installable side-by-side.
+- Marvy will use the exact model selected in Cl0udly; it will not ask for a second provider API key or silently switch to a paid model.
+
+The bridge is not implemented yet. See [docs/CLOUDLY_BRIDGE.md](docs/CLOUDLY_BRIDGE.md) for the security contract, endpoints, and remaining work.
+
+## Security
+
+The bridge must never expose Cl0udly's OpenCode Basic-auth password, provider API keys, OAuth tokens, private preferences, or rootfs paths. Pairing is local, short-lived, single-use, and rate-limited. The listener must bind to `127.0.0.1` only. Model output is data, not executable code; all Minecraft actions must pass Marvy's strict action schema and local permission checks.
 
 ## License
 
-MIT. Third-party dependencies retain their own licenses.
+MIT. Third-party dependencies retain their own licenses. Any Cl0udly-derived build must preserve the upstream MIT license and all third-party license notices.
