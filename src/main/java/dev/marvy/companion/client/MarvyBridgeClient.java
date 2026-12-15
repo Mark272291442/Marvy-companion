@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
 
 /** Small, bounded HTTP client for the Cl0udly loopback bridge. Never handles provider credentials. */
 public final class MarvyBridgeClient {
-    private static final String BASE = "http://127.0.0.1:4097/marvy/v1";
+    private static final String BASE = "http://127.0.0.1:4297/marvy/v1";
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "Marvy-Cl0udly-Bridge");
         t.setDaemon(true);
@@ -53,7 +53,7 @@ public final class MarvyBridgeClient {
                         result = "Paired with Cl0udly.";
                     }
                 } catch (Exception e) {
-                    result = "Can't reach Cl0udly at 127.0.0.1:4097. Open the Marvy-compatible Cl0udly app first.";
+                    result = "Can't reach Cl0udly at 127.0.0.1:4297. Open the Marvy-compatible Cl0udly app first.";
                 }
             }
             postResult(callback, result);
