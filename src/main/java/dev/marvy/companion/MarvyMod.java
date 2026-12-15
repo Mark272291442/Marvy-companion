@@ -55,6 +55,7 @@ public final class MarvyMod implements ModInitializer {
                                 context.getSource().sendError(Text.literal("Marvy could not spawn here."));
                                 return 0;
                             }
+                            marvy.setOwner(player);
                             marvy.setCustomName(Text.literal("Marvy"));
                             marvy.setCustomNameVisible(true);
                             marvy.setPersistent();
@@ -94,7 +95,7 @@ public final class MarvyMod implements ModInitializer {
         List<MarvyEntity> nearby = player.getEntityWorld().getEntitiesByClass(
                 MarvyEntity.class,
                 player.getBoundingBox().expand(32.0),
-                entity -> true
+                entity -> entity.isOwnedBy(player)
         );
         MarvyEntity nearest = null;
         double nearestDistance = Double.MAX_VALUE;
