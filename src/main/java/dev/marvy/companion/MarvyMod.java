@@ -91,7 +91,7 @@ public final class MarvyMod implements ModInitializer {
     }
 
     private static MarvyEntity nearestMarvy(ServerPlayerEntity player) {
-        List<MarvyEntity> nearby = player.getWorld().getEntitiesByClass(
+        List<MarvyEntity> nearby = player.getEntityWorld().getEntitiesByClass(
                 MarvyEntity.class,
                 player.getBoundingBox().expand(32.0),
                 entity -> true
