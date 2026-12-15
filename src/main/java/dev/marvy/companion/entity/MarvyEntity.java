@@ -4,10 +4,9 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.passive.AllayEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.world.World;
 
 import java.util.UUID;
@@ -17,8 +16,8 @@ import java.util.UUID;
  * The vanilla Allay appearance is temporary; custom adventurer visuals are next.
  */
 public final class MarvyEntity extends AllayEntity {
-    private static final String OWNER_NBT = "MarvyOwner";
-    private static final String FOLLOWING_NBT = "MarvyFollowing";
+    private static final String OWNER_KEY = "MarvyOwner";
+    private static final String FOLLOWING_KEY = "MarvyFollowing";
 
     private UUID ownerUuid;
     private boolean followingPlayer = true;
@@ -31,7 +30,7 @@ public final class MarvyEntity extends AllayEntity {
         return AllayEntity.createAllayAttributes();
     }
 
-    public void setOwner(ServerPlayerEntity owner) {
+    public void setOwner(PlayerEntity owner) {
         this.ownerUuid = owner.getUuid();
     }
 
@@ -67,7 +66,7 @@ public final class MarvyEntity extends AllayEntity {
             return;
         }
 
-        ServerPlayerEntity owner = serverWorld.getPlayerByUuid(ownerUuid);
+        PlayerEntity owner = serverWorld.getPlayerByUuid(ownerUuid);
         if (owner == null || owner.isSpectator()) {
             getNavigation().stop();
             return;
@@ -87,19 +86,27 @@ public final class MarvyEntity extends AllayEntity {
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        super.writeCustomDataToNbt(nbt);
+    protected void writeCustomData(WriteView view) {
+        super.writeCustomData(view);
         if (ownerUuid != null) {
-            nbt.putUuid(OWNER_NBT, ownerUuid);
+            view.putString(OWNER_KEY, ownerUuid.toString());
         }
-        nbt.putBoolean(FOLLOWING_NBT, followingPlayer);
+        view.putBoolean(FOLLOWING_KEY, followingPlayer);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        super.readCustomDataFromNbt(nbt);
-        ownerUuid = nbt.containsUuid(OWNER_NBT) ? nbt.getUuid(OWNER_NBT).orElse(null) : null;
-        followingPlayer = !nbt.contains(FOLLOWING_NBT) || nbt.getBoolean(FOLLOWING_NBT);
+    protected void readCustomData(ReadView view) {
+        super.readCustomData(view);
+        String savedOwner = view.getString(OWNER_KEY, "");
+        ownerUuid = null;
+        if (!savedOwner.isBlank()) {
+            try {
+                ownerUuid = UUID.fromString(savedOwner);
+            } catch (IllegalArgumentException ignored) {
+                // Ignore invalid data and leave Marvy unowned rather than crashing world load.
+            }
+        }
+        followingPlayer = view.getBoolean(FOLLOWING_KEY, true);
     }
 
     @Override
