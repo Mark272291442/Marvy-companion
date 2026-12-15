@@ -86,11 +86,11 @@ public final class MarvyConfigScreen extends Screen {
         // Keep paging controls inside the response panel so they remain visible on phones.
         addDrawableChild(ButtonWidget.builder(Text.literal("▲"), button -> {
             replyScrollLine = Math.max(0, replyScrollLine - 2);
-        }).dimensions(center + 8, top + 224, 38, 18).build());
+        }).dimensions(center + 8, top + 232, 38, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("▼"), button -> {
             replyScrollLine = Math.min(maxReplyScroll(), replyScrollLine + 2);
-        }).dimensions(center + 50, top + 224, 38, 18).build());
+        }).dimensions(center + 50, top + 232, 38, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> close())
                 .dimensions(center - 100, top + 246, 200, 20).build());
@@ -117,7 +117,7 @@ public final class MarvyConfigScreen extends Screen {
 
         // Paint the response panel first. Screen widgets must be rendered afterwards,
         // otherwise the panel covers the paging buttons and intercepts their clicks.
-        context.fill(left, panelTop, left + 200, panelTop + 56, 0xCC101010);
+        context.fill(left, panelTop, left + 200, panelTop + 62, 0xCC101010);
         context.fill(left, panelTop, left + 200, panelTop + 1, 0xFFB0B0B0);
 
         super.render(context, mouseX, mouseY, delta);
@@ -127,7 +127,7 @@ public final class MarvyConfigScreen extends Screen {
         replyScrollLine = Math.min(replyScrollLine, maxReplyScroll());
         // Reserve the bottom row for paging controls so long replies remain navigable.
         for (int i = 0; i < 2 && replyScrollLine + i < lines.size(); i++) {
-            context.drawTextWithShadow(this.textRenderer, lines.get(replyScrollLine + i), left + 5, panelTop + 19 + i * 11, 0xFFFFFFFF);
+            context.drawTextWithShadow(this.textRenderer, lines.get(replyScrollLine + i), left + 5, panelTop + 17 + i * 11, 0xFFFFFFFF);
         }
     }
 
