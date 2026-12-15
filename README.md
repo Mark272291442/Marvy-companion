@@ -12,6 +12,18 @@ This milestone adds:
 
 This is a foundation only. It does **not** yet implement AI inference, live model discovery, companion entity behavior, combat, navigation, or autonomous task execution.
 
+## Milestone 1.1 — Cl0udly pairing client (in progress)
+
+The existing Mod Menu screen now includes a Cl0udly pairing code field, pair/check/disconnect controls, and a small HTTP client for the local bridge at `127.0.0.1:4097`. The bridge token is stored in Marvy's local config; provider API keys and Cl0udly's OpenCode password are never requested or stored by the mod.
+
+The matching Cl0udly fork currently implements one-time pairing and authenticated status/revoke endpoints only. This does **not** yet send chat prompts, run model inference, stream replies, or perform Minecraft actions. Those remain separate milestones and must be validated before autonomy is enabled.
+
+Pairing workflow once both builds are verified:
+1. Open the Marvy-compatible Cl0udly fork and start its OpenCode server.
+2. In Cl0udly Settings → Minecraft · Marvy, generate and copy the short-lived code.
+3. In Minecraft Mod Menu → Marvy Companion, enter the code and select Pair with Cl0udly.
+4. Use Check Cl0udly connection to verify the local bridge and selected model status.
+
 ## Compatibility target
 
 - Minecraft: 1.21.11
