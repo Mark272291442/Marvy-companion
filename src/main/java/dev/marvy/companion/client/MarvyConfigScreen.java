@@ -12,6 +12,7 @@ public final class MarvyConfigScreen extends Screen {
     private TextFieldWidget pairingCode;
     private TextFieldWidget chatInput;
     private String chatReply = "Pair Cl0udly to chat with your selected model.";
+    private int replyScrollLine = 0;
 
     public MarvyConfigScreen(Screen parent) {
         super(Text.literal("Marvy Companion"));
@@ -55,6 +56,7 @@ public final class MarvyConfigScreen extends Screen {
             button.setMessage(Text.literal("Disconnecting…"));
             MarvyBridgeClient.disconnect(result -> {
                 chatReply = result;
+                replyScrollLine = maxReplyScroll();
                 button.setMessage(Text.literal(result));
             });
         }).dimensions(center - 100, top + 127, 200, 20).build();
@@ -70,17 +72,31 @@ public final class MarvyConfigScreen extends Screen {
             if (message.isEmpty()) return;
             button.setMessage(Text.literal("Thinking…"));
             chatReply = "Waiting for Marvy's response…";
+            replyScrollLine = 0;
             MarvyBridgeClient.chat(message, result -> {
                 chatReply = (result == null || result.isBlank())
                         ? "No reply text received. Check the Cl0udly bridge."
                         : result;
+                replyScrollLine = maxReplyScroll();
                 button.setMessage(Text.literal("Send to Marvy"));
             });
         }).dimensions(center - 100, top + 179, 200, 20).build();
         addDrawableChild(askButton);
 
+        addDrawableChild(ButtonWidget.builder(Text.literal("▲ Older"), button -> {
+            replyScrollLine = Math.max(0, replyScrollLine - 2);
+        }).dimensions(center - 100, top + 238, 96, 20).build());
+
+        addDrawableChild(ButtonWidget.builder(Text.literal("▼ Newer"), button -> {
+            replyScrollLine = Math.min(maxReplyScroll(), replyScrollLine + 2);
+        }).dimensions(center + 4, top + 238, 96, 20).build());
+
         addDrawableChild(ButtonWidget.builder(Text.literal("Done"), button -> close())
                 .dimensions(center - 100, top + 268, 200, 20).build());
+    }
+
+    private int maxReplyScroll() {
+        return Math.max(0, this.textRenderer.wrapLines(Text.literal(chatReply), 190).size() - 3);
     }
 
     private Text autonomyLabel() {
@@ -101,7 +117,11 @@ public final class MarvyConfigScreen extends Screen {
         context.fill(left, panelTop, left + 200, panelTop + 54, 0xCC101010);
         context.fill(left, panelTop, left + 200, panelTop + 1, 0xFFB0B0B0);
         context.drawTextWithShadow(this.textRenderer, Text.literal("MARVY RESPONSE"), left + 5, panelTop + 5, 0xFFB8B8B8);
-        context.drawWrappedText(this.textRenderer, Text.literal(chatReply), left + 5, panelTop + 17, 190, 0xFFFFFFFF, false);
+        var lines = this.textRenderer.wrapLines(Text.literal(chatReply), 190);
+        replyScrollLine = Math.min(replyScrollLine, maxReplyScroll());
+        for (int i = 0; i < 3 && replyScrollLine + i < lines.size(); i++) {
+            context.drawTextWithShadow(this.textRenderer, lines.get(replyScrollLine + i), left + 5, panelTop + 17 + i * 11, 0xFFFFFFFF);
+        }
     }
 
     @Override
