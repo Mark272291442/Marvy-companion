@@ -53,7 +53,7 @@ public final class MarvyBridgeClient {
                         result = "Paired with Cl0udly.";
                     }
                 } catch (Exception e) {
-                    result = "Can't reach Cl0udly at 127.0.0.1:4297. Open the Marvy-compatible Cl0udly app first.";
+                    result = "Bridge connection failed: " + diagnostic(e);
                 }
             }
             postResult(callback, result);
@@ -75,7 +75,7 @@ public final class MarvyBridgeClient {
                     ? (selected ? "Connected · " + provider + " / " + model : "Connected · select a model in Cl0udly.")
                     : "Paired · OpenCode server is not running.";
             } catch (Exception e) {
-                result = "Bridge unavailable or pairing expired.";
+                result = "Bridge check failed: " + diagnostic(e);
             }
             postResult(callback, result);
         });
@@ -94,7 +94,7 @@ public final class MarvyBridgeClient {
                 String response = request("POST", "/chat", token, body.toString(), 55_000);
                 result = JsonParser.parseString(response).getAsJsonObject().get("reply").getAsString();
             } catch (Exception e) {
-                result = "Marvy couldn't reply: " + (e.getMessage() == null ? "bridge error" : e.getMessage());
+                result = "Marvy couldn't reply: " + diagnostic(e);
             }
             postResult(callback, result);
         });
@@ -162,6 +162,14 @@ public final class MarvyBridgeClient {
 
     private static String error(String json, String fallback) {
         return group(ERROR, json, fallback);
+    }
+
+    private static String diagnostic(Exception e) {
+        String message = e.getMessage();
+        if (message == null || message.isBlank()) return e.getClass().getSimpleName();
+        message = message.replaceAll("[\\r\\n\\t]", " ").trim();
+        return (e instanceof IllegalStateException ? "" : e.getClass().getSimpleName() + ": ")
+                + message.substring(0, Math.min(message.length(), 120));
     }
 
     private static String group(Pattern pattern, String value, String fallback) {
