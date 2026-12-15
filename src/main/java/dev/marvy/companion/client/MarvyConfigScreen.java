@@ -9,7 +9,8 @@ import net.minecraft.text.Text;
 
 public final class MarvyConfigScreen extends Screen {
     private final Screen parent;
-    private TextFieldWidget chatInput;\n    private TextFieldWidget apiKeyInput;
+    private TextFieldWidget chatInput;
+    private TextFieldWidget apiKeyInput;
     private String chatReply = "Connect to BigMoeOnEdge, then talk to Marvy.";
     private int replyScrollLine = 0;
 
