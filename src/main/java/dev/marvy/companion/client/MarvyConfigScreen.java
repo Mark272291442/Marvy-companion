@@ -9,7 +9,7 @@ import net.minecraft.text.Text;
 
 public final class MarvyConfigScreen extends Screen {
     private final Screen parent;
-    private TextFieldWidget chatInput;
+    private TextFieldWidget chatInput;\n    private TextFieldWidget apiKeyInput;
     private String chatReply = "Connect to BigMoeOnEdge, then talk to Marvy.";
     private int replyScrollLine = 0;
 
@@ -44,7 +44,14 @@ public final class MarvyConfigScreen extends Screen {
         }).dimensions(center - 100, top + 52, 200, 20).build();
         addDrawableChild(statusButton);
 
-        chatInput = new TextFieldWidget(this.textRenderer, center - 100, top + 79, 200, 20, Text.literal("Message Marvy"));
+        apiKeyInput = new TextFieldWidget(this.textRenderer, center - 100, top + 79, 200, 20, Text.literal("BigMoe API key"));
+        apiKeyInput.setMaxLength(256);
+        apiKeyInput.setPlaceholder(Text.literal("Paste BigMoe API key here…"));
+        apiKeyInput.setText(MarvyConfig.getApiKey());
+        apiKeyInput.setChangedListener(MarvyConfig::setApiKey);
+        addDrawableChild(apiKeyInput);
+
+        chatInput = new TextFieldWidget(this.textRenderer, center - 100, top + 104, 200, 20, Text.literal("Message Marvy"));
         chatInput.setMaxLength(500);
         chatInput.setPlaceholder(Text.literal("Talk to your companion…"));
         addDrawableChild(chatInput);
@@ -60,7 +67,7 @@ public final class MarvyConfigScreen extends Screen {
                 replyScrollLine = maxReplyScroll();
                 button.setMessage(Text.literal("Send to Marvy"));
             });
-        }).dimensions(center - 100, top + 104, 200, 20).build();
+        }).dimensions(center - 100, top + 129, 200, 20).build();
         addDrawableChild(askButton);
 
         addDrawableChild(ButtonWidget.builder(Text.literal("▲"), button -> {
@@ -76,7 +83,7 @@ public final class MarvyConfigScreen extends Screen {
     }
 
     private int maxReplyScroll() {
-        return Math.max(0, this.textRenderer.wrapLines(Text.literal(chatReply), 190).size() - 7);
+        return Math.max(0, this.textRenderer.wrapLines(Text.literal(chatReply), 190).size() - 5);
     }
 
     private Text autonomyLabel() {
@@ -91,17 +98,17 @@ public final class MarvyConfigScreen extends Screen {
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int center = this.width / 2;
         int left = center - 100;
-        int panelTop = 132;
+        int panelTop = 157;
 
-        context.fill(left, panelTop, left + 200, panelTop + 124, 0xCC101010);
+        context.fill(left, panelTop, left + 200, panelTop + 99, 0xCC101010);
         context.fill(left, panelTop, left + 200, panelTop + 1, 0xFFB0B0B0);
         super.render(context, mouseX, mouseY, delta);
 
         context.drawTextWithShadow(this.textRenderer, Text.literal("BIGMOE · MARVY RESPONSE"), left + 5, panelTop + 5, 0xFFB8B8B8);
         var lines = this.textRenderer.wrapLines(Text.literal(chatReply), 190);
         replyScrollLine = Math.min(replyScrollLine, maxReplyScroll());
-        for (int i = 0; i < 7 && replyScrollLine + i < lines.size(); i++) {
-            context.drawTextWithShadow(this.textRenderer, lines.get(replyScrollLine + i), left + 5, panelTop + 18 + i * 11, 0xFFFFFFFF);
+        for (int i = 0; i < 5 && replyScrollLine + i < lines.size(); i++) {
+            context.drawTextWithShadow(this.textRenderer, lines.get(replyScrollLine + i), left + 5, panelTop + 18 + i * 13, 0xFFFFFFFF);
         }
     }
 
