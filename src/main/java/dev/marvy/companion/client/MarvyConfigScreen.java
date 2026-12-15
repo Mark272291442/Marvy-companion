@@ -69,9 +69,11 @@ public final class MarvyConfigScreen extends Screen {
             String message = chatInput.getText().trim();
             if (message.isEmpty()) return;
             button.setMessage(Text.literal("Thinking…"));
-            chatReply = "Marvy is thinking…";
+            chatReply = "Waiting for Marvy's response…";
             MarvyBridgeClient.chat(message, result -> {
-                chatReply = result;
+                chatReply = (result == null || result.isBlank())
+                        ? "No reply text received. Check the Cl0udly bridge."
+                        : result;
                 button.setMessage(Text.literal("Send to Marvy"));
             });
         }).dimensions(center - 100, top + 179, 200, 20).build();
@@ -94,7 +96,12 @@ public final class MarvyConfigScreen extends Screen {
         super.render(context, mouseX, mouseY, delta);
         int center = this.width / 2;
         int top = Math.max(12, this.height / 4 - 18);
-        context.drawWrappedText(this.textRenderer, Text.literal(chatReply), center - 100, top + 207, 200, 0xFFFFFF, false);
+        int left = center - 100;
+        int panelTop = top + 205;
+        context.fill(left, panelTop, left + 200, panelTop + 54, 0xCC101010);
+        context.fill(left, panelTop, left + 200, panelTop + 1, 0xFFB0B0B0);
+        context.drawTextWithShadow(this.textRenderer, Text.literal("MARVY RESPONSE"), left + 5, panelTop + 5, 0xFFB8B8B8);
+        context.drawWrappedText(this.textRenderer, Text.literal(chatReply), left + 5, panelTop + 17, 190, 0xFFFFFFFF, false);
     }
 
     @Override
