@@ -40,6 +40,17 @@ public final class MarvyConfig {
         save();
     }
 
+    public static synchronized String getApiKey() {
+        load();
+        return VALUES.getProperty("bigmoe.api_key", "");
+    }
+
+    public static synchronized void setApiKey(String apiKey) {
+        load();
+        VALUES.setProperty("bigmoe.api_key", apiKey == null ? "" : apiKey.trim());
+        save();
+    }
+
     public static synchronized String getPersonality() {
         load();
         return VALUES.getProperty("personality", "adaptive");
