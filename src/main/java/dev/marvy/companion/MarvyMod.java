@@ -1,6 +1,5 @@
 package dev.marvy.companion;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
 import dev.marvy.companion.entity.MarvyEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -18,6 +17,8 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -57,12 +58,53 @@ public final class MarvyMod implements ModInitializer {
                             marvy.setCustomName(Text.literal("Marvy"));
                             marvy.setCustomNameVisible(true);
                             marvy.setPersistent();
+                            marvy.setFollowingPlayer(true);
                             context.getSource().sendFeedback(() -> Text.literal("Marvy has joined your world."), false);
+                            return 1;
+                        }))
+                        .then(literal("follow").executes(context -> {
+                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                            MarvyEntity marvy = nearestMarvy(player);
+                            if (marvy == null) {
+                                context.getSource().sendError(Text.literal("No Marvy nearby. Use /marvy summon first."));
+                                return 0;
+                            }
+                            marvy.setFollowingPlayer(true);
+                            context.getSource().sendFeedback(() -> Text.literal("Marvy will follow you."), false);
+                            return 1;
+                        }))
+                        .then(literal("stay").executes(context -> {
+                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                            MarvyEntity marvy = nearestMarvy(player);
+                            if (marvy == null) {
+                                context.getSource().sendError(Text.literal("No Marvy nearby."));
+                                return 0;
+                            }
+                            marvy.setFollowingPlayer(false);
+                            context.getSource().sendFeedback(() -> Text.literal("Marvy will stay here."), false);
                             return 1;
                         }))
                 )
         );
 
-        LOGGER.info("Marvy Companion entity registered. Use /marvy summon to spawn her.");
+        LOGGER.info("Marvy Companion registered. Commands: /marvy summon, /marvy follow, /marvy stay");
+    }
+
+    private static MarvyEntity nearestMarvy(ServerPlayerEntity player) {
+        List<MarvyEntity> nearby = player.getWorld().getEntitiesByClass(
+                MarvyEntity.class,
+                player.getBoundingBox().expand(32.0),
+                entity -> true
+        );
+        MarvyEntity nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (MarvyEntity entity : nearby) {
+            double distance = player.squaredDistanceTo(entity);
+            if (distance < nearestDistance) {
+                nearestDistance = distance;
+                nearest = entity;
+            }
+        }
+        return nearest;
     }
 }
