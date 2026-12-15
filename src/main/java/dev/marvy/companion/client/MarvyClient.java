@@ -13,20 +13,21 @@ public final class MarvyClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(MarvyMod.MARVY, MarvyEntityRenderer::new);
 
-        // Right-clicking your own Marvy opens the local companion chat/config screen.
+        // The owner UUID is currently persisted on the server but is not synchronized
+        // to the client. Do not use isOwnedBy() here or every client interaction can
+        // be rejected. Opening this local screen does not grant server-side control.
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
-            if (!world.isClient() || !(entity instanceof MarvyEntity marvy)) {
-                return ActionResult.PASS;
-            }
-            if (!marvy.isOwnedBy(player)) {
+            if (!world.isClient() || !(entity instanceof MarvyEntity)) {
                 return ActionResult.PASS;
             }
 
             MinecraftClient client = MinecraftClient.getInstance();
-            client.setScreen(new MarvyConfigScreen(client.currentScreen));
+            if (client.currentScreen == null) {
+                client.setScreen(new MarvyConfigScreen(null));
+            }
             return ActionResult.SUCCESS;
         });
 
-        MarvyMod.LOGGER.info("Marvy custom renderer and owner interaction registered.");
+        MarvyMod.LOGGER.info("Marvy custom renderer and mobile-friendly entity interaction registered.");
     }
 }
