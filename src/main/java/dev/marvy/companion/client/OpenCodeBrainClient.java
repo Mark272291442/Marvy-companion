@@ -56,6 +56,20 @@ public final class OpenCodeBrainClient {
         });
     }
 
+    public static void clearSession() {
+        IO.execute(() -> {
+            String sessionId = MarvyConfig.getOpenCodeSessionId();
+            if (!sessionId.isBlank()) {
+                try {
+                    request("DELETE", "/api/session/" + sessionId, null);
+                } catch (Exception exception) {
+                    MarvyMod.LOGGER.debug("Could not delete OpenCode session: {}", diagnostic(exception));
+                }
+            }
+            MarvyConfig.setOpenCodeSessionId("");
+        });
+    }
+
     public static void chat(String userMessage, Consumer<String> callback) {
         if (userMessage == null || userMessage.trim().isEmpty()) {
             postResult(callback, "Type a message first.");
