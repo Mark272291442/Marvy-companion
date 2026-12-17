@@ -1,0 +1,17 @@
+{
+  "name": "marvy-minecraft-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node src/index.js",
+    "check": "node --check src/index.js && node --check src/brain.js && node --check src/actions.js && node --check src/config.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "mineflayer": "^4.39.1",
+    "mineflayer-pathfinder": "^2.4.5"
+  }
+}
