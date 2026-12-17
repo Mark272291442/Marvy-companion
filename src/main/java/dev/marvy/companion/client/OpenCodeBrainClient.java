@@ -48,7 +48,21 @@ public final class OpenCodeBrainClient {
                 JsonObject info = JsonParser.parseString(request("GET", "/api/info", null)).getAsJsonObject();
                 String version = info.has("version") && !info.get("version").isJsonNull()
                         ? info.get("version").getAsString() : "ready";
-                result = "OpenCode connected · " + version + " · agent " + AGENT_ID;
+                JsonObject agentsResponse = JsonParser.parseString(request("GET", "/api/agent", null))
+                        .getAsJsonObject();
+                JsonArray agents = agentsResponse.has("data") && agentsResponse.get("data").isJsonArray()
+                        ? agentsResponse.getAsJsonArray("data") : new JsonArray();
+                boolean agentFound = false;
+                for (JsonElement element : agents) {
+                    if (element.isJsonObject() && element.getAsJsonObject().has("id")
+                            && AGENT_ID.equals(element.getAsJsonObject().get("id").getAsString())) {
+                        agentFound = true;
+                        break;
+                    }
+                }
+                result = agentFound
+                        ? "OpenCode connected · " + version + " · Marvy agent ready"
+                        : "OpenCode server ready · add the dedicated '" + AGENT_ID + "' agent config.";
             } catch (Exception exception) {
                 result = "OpenCode unavailable: " + diagnostic(exception);
             }
@@ -81,17 +95,16 @@ public final class OpenCodeBrainClient {
         IO.execute(() -> {
             try {
                 String sessionId = ensureSession();
-                long requestStartedAt = System.currentTimeMillis();
-
-                JsonObject prompt = new JsonObject();
-                prompt.addProperty("text", buildPrompt(userMessage.trim(), gameContext));
-                prompt.addProperty("resume", true);
-                request("POST", "/api/session/" + sessionId + "/prompt", prompt.toString());
-
-                // The prompt endpoint only queues the request. Wait for the model turn.
-                request("POST", "/api/experimental/session/" + sessionId + "/wait", null);
-
-                String answer = readLatestAssistantText(sessionId);
+                String answer;
+                try {
+                    answer = runTurn(sessionId, userMessage.trim(), gameContext);
+                } catch (IllegalStateException staleSession) {
+                    String detail = staleSession.getMessage() == null ? "" : staleSession.getMessage();
+                    if (!detail.contains("404") && !detail.contains("SessionNotFoundError")) throw staleSession;
+                    MarvyConfig.setOpenCodeSessionId("");
+                    sessionId = ensureSession();
+                    answer = runTurn(sessionId, userMessage.trim(), gameContext);
+                }
                 if (answer == null || answer.isBlank()) {
                     throw new IllegalStateException("OpenCode finished without a text reply.");
                 }
@@ -102,6 +115,17 @@ public final class OpenCodeBrainClient {
                 postResult(callback, null);
             }
         });
+    }
+
+    private static String runTurn(String sessionId, String userMessage, String gameContext) throws Exception {
+        JsonObject prompt = new JsonObject();
+        prompt.addProperty("text", buildPrompt(userMessage, gameContext));
+        prompt.addProperty("resume", true);
+        request("POST", "/api/session/" + sessionId + "/prompt", prompt.toString());
+
+        // The prompt endpoint only queues the request. Wait for the model turn.
+        request("POST", "/api/experimental/session/" + sessionId + "/wait", null);
+        return readLatestAssistantText(sessionId);
     }
 
     private static String ensureSession() throws Exception {
