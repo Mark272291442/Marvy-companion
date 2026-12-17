@@ -14,6 +14,7 @@ public final class MarvyConfig {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("marvy.properties");
     private static final Properties VALUES = new Properties();
     private static boolean loaded;
+    private static String openCodePassword = "";
 
     private MarvyConfig() {}
 
@@ -59,6 +60,63 @@ public final class MarvyConfig {
     public static synchronized void setPersonality(String personality) {
         load();
         VALUES.setProperty("personality", personality);
+        save();
+    }
+
+    public static synchronized boolean isOpenCodeEnabled() {
+        load();
+        return Boolean.parseBoolean(VALUES.getProperty("brain.opencode.enabled", "true"));
+    }
+
+    public static synchronized void setOpenCodeEnabled(boolean enabled) {
+        load();
+        VALUES.setProperty("brain.opencode.enabled", Boolean.toString(enabled));
+        save();
+    }
+
+    public static synchronized String getOpenCodeBaseUrl() {
+        load();
+        return VALUES.getProperty("opencode.base_url", "http://127.0.0.1:4096").trim();
+    }
+
+    public static synchronized void setOpenCodeBaseUrl(String baseUrl) {
+        load();
+        String value = baseUrl == null ? "" : baseUrl.trim();
+        if (!value.isBlank()) VALUES.setProperty("opencode.base_url", value);
+        else VALUES.remove("opencode.base_url");
+        save();
+    }
+
+    public static synchronized String getOpenCodeUsername() {
+        load();
+        return VALUES.getProperty("opencode.username", "opencode").trim();
+    }
+
+    public static synchronized void setOpenCodeUsername(String username) {
+        load();
+        String value = username == null ? "" : username.trim();
+        VALUES.setProperty("opencode.username", value.isBlank() ? "opencode" : value);
+        save();
+    }
+
+    /** Kept in memory only; the OpenCode server password is never written to marvy.properties. */
+    public static synchronized String getOpenCodePassword() {
+        return openCodePassword;
+    }
+
+    public static synchronized void setOpenCodePassword(String password) {
+        openCodePassword = password == null ? "" : password;
+    }
+
+    public static synchronized String getOpenCodeSessionId() {
+        load();
+        return VALUES.getProperty("opencode.session_id", "").trim();
+    }
+
+    public static synchronized void setOpenCodeSessionId(String sessionId) {
+        load();
+        if (sessionId == null || sessionId.isBlank()) VALUES.remove("opencode.session_id");
+        else VALUES.setProperty("opencode.session_id", sessionId.trim());
         save();
     }
 
