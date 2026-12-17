@@ -34,15 +34,14 @@ export class OpenCodeBrain {
       `Player message: ${message}`
     ].join('\n');
 
-    const sent = await fetch(`${base}/session/${this.sessionId}/prompt`, {
+    // OpenCode's synchronous message endpoint returns the assistant message.
+    const sent = await fetch(`${base}/session/${this.sessionId}/message`, {
       method: 'POST',
       headers,
       body: JSON.stringify({ agent: config.brain.agent, parts: [{ type: 'text', text: prompt }] })
     });
-    if (!sent.ok) throw new Error(`OpenCode prompt failed: HTTP ${sent.status}`);
+    if (!sent.ok) throw new Error(`OpenCode message failed: HTTP ${sent.status}`);
 
-    // OpenCode prompt responses may vary by server version. This adapter deliberately
-    // does not execute model-proposed actions; action execution remains local and allowlisted.
     const payload = await sent.json().catch(() => ({}));
     const text = extractText(payload);
     if (!text) return { say: 'I received your message, but my brain returned no readable reply.', actions: [] };
