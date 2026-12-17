@@ -71,10 +71,24 @@ function connect() {
   });
   bot.loadPlugin(pathfinder);
   bot.once('spawn', () => {
+    const ownerPresent = Boolean(bot.players[config.owner]?.entity);
+    if (!ownerPresent) {
+      lastError = `Owner ${config.owner} is not online; disconnecting to avoid keeping an empty Aternos server active.`;
+      console.warn(lastError);
+      bot.quit('Owner is not online');
+      return;
+    }
     connected = true;
     lastError = null;
     actions = installActions(bot, config.owner);
-    console.log('Marvy spawned in the Minecraft world.');
+    console.log('Marvy spawned while the owner is online.');
+  });
+
+  bot.on('playerLeft', player => {
+    if (player.username === config.owner) {
+      console.log('Owner left; disconnecting Marvy so it cannot keep an empty Aternos server active.');
+      bot.quit('Owner left the server');
+    }
   });
   bot.on('chat', (username, message) => {
     if (username === bot.username) return;
