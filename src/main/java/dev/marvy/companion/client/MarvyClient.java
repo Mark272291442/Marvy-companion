@@ -48,7 +48,7 @@ public final class MarvyClient implements ClientModInitializer {
                 }
 
                 client.inGameHud.getChatHud().addMessage(Text.literal("[Marvy] Thinking…"));
-                MarvyBridgeClient.chat(question, result -> {
+                MarvyBrainRouter.chat(question, result -> {
                     if (client.inGameHud != null) {
                         String reply = result == null ? "I couldn't produce a reply." : result.trim();
                         reply = reply.replace('\n', ' ').replace('\r', ' ');
