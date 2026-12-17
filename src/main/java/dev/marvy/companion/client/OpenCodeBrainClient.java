@@ -257,8 +257,15 @@ public final class OpenCodeBrainClient {
         if (!(base.startsWith("http://") || base.startsWith("https://"))) {
             throw new IllegalStateException("OpenCode URL must start with http:// or https://.");
         }
-        if (base.contains("?") || base.contains("#")) {
-            throw new IllegalStateException("OpenCode URL must not contain a query or fragment.");
+        URL serverUrl = new URL(base);
+        if (serverUrl.getUserInfo() != null || serverUrl.getQuery() != null || serverUrl.getRef() != null) {
+            throw new IllegalStateException("OpenCode URL must not contain credentials, a query, or a fragment.");
+        }
+        String host = serverUrl.getHost().toLowerCase(java.util.Locale.ROOT);
+        boolean loopback = host.equals("localhost") || host.equals("127.0.0.1")
+                || host.equals("::1") || host.equals("[::1]");
+        if ("http".equalsIgnoreCase(serverUrl.getProtocol()) && !loopback) {
+            throw new IllegalStateException("Use HTTPS for non-loopback OpenCode servers.");
         }
 
         HttpURLConnection connection = (HttpURLConnection) new URL(base + path).openConnection();
