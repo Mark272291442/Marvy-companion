@@ -32,7 +32,7 @@ export const config = Object.freeze({
     agent: process.env.OPENCODE_AGENT || 'marvy',
     sessionId: process.env.OPENCODE_SESSION_ID || ''
   },
-  owner: process.env.OWNER_MC_USERNAME || '',
+  owner: required('OWNER_MC_USERNAME'),
   autonomyEnabled: process.env.AUTONOMY_ENABLED === 'true',
   reconnectEnabled: process.env.RECONNECT_ENABLED === 'true'
 });
