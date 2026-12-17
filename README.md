@@ -1,6 +1,16 @@
 # Marvy Companion
 
-A standalone Fabric mod for Minecraft Java Edition 1.21.11.
+A standalone Fabric mod for Minecraft Java Edition 1.21.11, with optional OpenCode agent orchestration and direct BigMoeOnEdge local inference.
+
+## OpenCode advanced brain (optional)
+
+Marvy can use the OpenCode HTTP server managed by an existing OpenCode Runtime Manager as its primary reasoning engine. It inherits the server's selected default model and stores a persistent OpenCode session ID locally. A dedicated `marvy` primary agent with all tool permissions denied is required; the mod never exposes OpenCode shell, file-editing, browser, or MCP tools to Minecraft.
+
+- Configure the server URL and password in the in-game Marvy settings.
+- Default URL is `http://127.0.0.1:4096`; use the exact URL and port shown by your Runtime Manager if different.
+- OpenCode server authentication uses HTTP Basic auth; the password is held in memory only by the mod.
+- Setup instructions and the safe agent configuration are in [docs/OPENCODE_BRAIN_SETUP.md](docs/OPENCODE_BRAIN_SETUP.md).
+- OpenCode is the advanced primary brain; if disabled or unavailable, Marvy falls back to BigMoeOnEdge.
 
 ## Direct BigMoeOnEdge local AI
 
@@ -37,7 +47,8 @@ The BigMoeOnEdge Android app starts its server on loopback when its model is loa
 3. Keep BigMoeOnEdge running.
 4. Install the Marvy Fabric JAR for Minecraft 1.21.11.
 5. Open Minecraft Mod Menu → Marvy Companion.
-6. Select **Check BigMoe connection**, then send a message.
+6. Select **Primary brain: OpenCode**, enter the Runtime Manager URL/password, and use **Check OpenCode connection**. BigMoe remains the automatic local fallback.
+7. If you want BigMoe only, switch **Primary brain** to BigMoe.
 
 Both apps run on the same Android device. Physical testing is still required to confirm the launcher and Android network policy allow Minecraft's process to reach the BigMoe loopback server.
 
@@ -63,7 +74,7 @@ The remapped mod jar is produced under `build/libs/`.
 
 ## Architecture constraints
 
-Marvy ships as one Fabric mod JAR. It does not require a separate Marvy Android APK, Flint, Cl0udly or OpenCode. The local BigMoeOnEdge Android app is the inference engine. No cloud fallback is configured or used.
+Marvy ships as one Fabric mod JAR. It does not require a separate Marvy Android APK or Cl0udly. OpenCode is an optional external agent runtime; BigMoeOnEdge remains the same-device local fallback. No cloud fallback is configured in the BigMoe path.
 
 ## License
 
